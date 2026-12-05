@@ -1,0 +1,9 @@
+# Normalise text to LF in the repository; keep binaries binary.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.docx binary
+*.xlsx binary

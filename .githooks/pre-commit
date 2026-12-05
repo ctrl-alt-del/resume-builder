@@ -1,0 +1,8 @@
+#!/bin/sh
+# Pre-commit gate: AGENTS.md Article V. Do not bypass with --no-verify.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+python3 tools/pii_scan.py --staged
+python3 tools/validate.py examples/golden
+python3 -m unittest discover -s tests
