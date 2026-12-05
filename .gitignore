@@ -1,0 +1,36 @@
+# Personal profile data — local only. NEVER commit. See AGENTS.md Article I.
+user/
+
+# Generated resumes and build output
+out/
+dist/
+build/
+*.pdf
+*.docx
+
+# OS junk — .DS_Store records file listings and can leak names
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+
+# Secrets and local config
+.env
+.env.*
+*.pem
+*.key
+*.p12
+credentials*
+secrets*
+
+# Editor state
+.vscode/
+.idea/
+*.swp
+
+# Python bytecode
+__pycache__/
+*.py[cod]
