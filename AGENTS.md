@@ -182,7 +182,7 @@ user/<profile>/
 ├── .githooks/pre-commit # 提交前运行扫描 + 校验 + 测试
 ├── .agents/             # 厂商中立的 agent 资源；技能以 <name>/SKILL.md 加入
 │   └── skills/
-│       └── resume-craft/  # 提问协议：SKILL.md + references/（问题库、追问阶梯、模式）
+│       └── resume-craft/  # 提问协议：SKILL.md + references/（问题库、追问阶梯、模式、受众翻译）
 ├── docs/
 │   └── schema-v0.md     # 记录格式，逐字段说明
 ├── examples/
@@ -204,7 +204,7 @@ user/<profile>/
         └── out/         # 首次构建时创建；被忽略
 ```
 
-状态：**schema v0、它的护栏，与提问协议。** 记录格式、校验器、PII 扫描、测试套件，以及 `.agents/skills/resume-craft/` 下的提问协议（40 个问题、六级追问阶梯、三种模式）已经存在。还没有渲染器、没有导入助手、没有图谱的图形导出。全部代码只依赖 Python 3 标准库：没有第三方依赖，任何脚本都不联网（Article II.5）。
+状态：**schema v0、它的护栏，与提问协议。** 记录格式、校验器、PII 扫描、测试套件，以及 `.agents/skills/resume-craft/` 下的提问协议（40 个问题、六级追问阶梯、三种模式、跨行迁移的受众翻译）已经存在。还没有渲染器、没有导入助手、没有图谱的图形导出。全部代码只依赖 Python 3 标准库：没有第三方依赖，任何脚本都不联网（Article II.5）。
 
 今天存在的命令 —— 不要虚构其他命令：
 

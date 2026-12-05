@@ -31,7 +31,7 @@
 | Frontmatter 解析器（[tools/records.py](tools/records.py)） | 可用，仅标准库 |
 | PII 探针（[tools/pii_scan.py](tools/pii_scan.py)）+ pre-commit 钩子 | 可用 |
 | 测试套件 | 覆盖解析器、校验器与扫描器 |
-| 提问协议（[`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)） | 已写好：40 个问题、六级追问阶梯、三种模式 |
+| 提问协议（[`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)） | 已写好：40 个问题、六级追问阶梯、三种模式、跨行迁移的受众翻译 |
 | 导入助手（PDF / 导出文件 → 草稿记录） | 未开始 |
 | 能力图谱 | 协议已写好，产出 mermaid 源；图形导出未开始 |
 | 目标画像（基金类型 × 阶段 × 赛道；创业公司阶段 × 职能） | 未开始 |
@@ -63,7 +63,7 @@
 │   └── skills/
 │       └── resume-craft/     # 提问协议：把对话变成记录
 │           ├── SKILL.md
-│           └── references/   # 问题库、追问阶梯、三种模式
+│           └── references/   # 问题库、追问阶梯、三种模式、受众翻译
 ├── docs/
 │   └── schema-v0.md          # 记录格式，逐字段说明
 ├── examples/
@@ -112,7 +112,9 @@ raw/  ──提取──▶  roles/ education/ projects/  ──证据──▶ 
 | 「我从零写一份简历」 | 从零模式：建场、清单、逐段挖证据 | 记录，以及一份可继续的草稿 |
 | 「我想知道自己到底能证明什么」 | 图谱模式：能力 ↔ 证据二部图 | `out/map.mmd` |
 
-三种模式共用同一套提问协议，它放在 [`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)：一个 SKILL.md 加三份参考（问题库、追问阶梯、模式）。支持 Agent Skills 的 agent 会自动加载它；不支持的，把 SKILL.md 粘进对话也能用 —— 协议是给模型读的文本，不是某个产品的插件。
+三种模式共用同一套提问协议，它放在 [`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)：一个 SKILL.md 加四份参考（问题库、追问阶梯、模式、受众翻译）。支持 Agent Skills 的 agent 会自动加载它；不支持的，把 SKILL.md 粘进对话也能用 —— 协议是给模型读的文本，不是某个产品的插件。
+
+要换赛道时（工程师 → 基金技术岗、大厂 HR → 投后 people ops、基金 → 创业公司），协议会先做**受众翻译**：按目标读者的信号库重新挖证据，把"我做过"换成"我能判断"。翻译换的是框架，不是事实 —— 每个新词都要能指回一条已确认记录，指不回去的写成缺口报告，不写进简历。
 
 需要知道的一条边界：**每一句被写进记录的话都来自你亲口确认**。模型负责问、负责归档、负责指出哪里站不住；它不负责替你编。旧简历里的数字，在说出「这个数你从哪看到的」之前，都只是主张。
 
