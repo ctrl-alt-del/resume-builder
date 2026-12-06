@@ -1,7 +1,9 @@
 PYTHON ?= python3
 GOLDEN ?= examples/golden
+PROFILE ?= $(GOLDEN)
+DIST ?= dist
 
-.PHONY: test validate scan rules rules-check check hooks
+.PHONY: test validate scan rules rules-check graph check hooks
 
 test: ## run the unit suite
 	$(PYTHON) -m unittest discover -s tests
@@ -17,6 +19,9 @@ rules: ## regenerate the rules card and the schema doc block
 
 rules-check: ## fail when either copy of the rules is stale
 	$(PYTHON) tools/rules_card.py --check
+
+graph: ## render the capability graph as self-contained HTML
+	$(PYTHON) tools/graph.py $(PROFILE) --out $(DIST)/map.html
 
 check: test validate scan rules-check ## everything a commit must pass
 

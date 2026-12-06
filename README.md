@@ -34,7 +34,7 @@
 | 提问协议（[`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)） | 已写好：12 问出第一版、六级追问阶梯、三种模式、跨行迁移的受众翻译 |
 | 规则卡（[references/rules-card.md](.agents/skills/resume-craft/references/rules-card.md)） | 由 `tools/validate.py` 的表格生成，`make check` 验证它没有过期 |
 | 导入助手（PDF / 导出文件 → 草稿记录） | 未开始 |
-| 能力图谱 | 协议已写好，产出 mermaid 源；图形导出未开始 |
+| 能力图谱 | `make graph` 从记录生成自包含 HTML（能力 ↔ 证据，断言画虚线）；PNG/SVG 导出未开始 |
 | 目标画像（基金类型 × 阶段 × 赛道；创业公司阶段 × 职能） | 未开始 |
 | 中文渲染（CJK 字体、标点、断行） | 未开始 |
 | 渲染为 Markdown / PDF | 未开始 |
@@ -74,6 +74,7 @@
 │   ├── records.py            # frontmatter 解析器与 profile 加载器
 │   ├── validate.py           # 记录校验器
 │   ├── rules_card.py         # 从校验器表格生成规则卡与 schema 的规则块
+│   ├── graph.py              # 把能力 ↔ 证据画成自包含 HTML
 │   └── pii_scan.py           # 对受版本控制与已暂存文件的 PII 探针
 ├── tests/                    # 仅标准库的 unittest 套件
 └── user/                     # 仅本地 —— 被 git 忽略，绝不提交
@@ -112,7 +113,7 @@ raw/  ──提取──▶  roles/ education/ projects/  ──证据──▶ 
 | --- | --- | --- |
 | 「这份简历我想改一版」 | 改进模式：旧简历是主张集，逐条判断哪句站不住，再补证据 | `raw/pasted-<日期>.md`（原文存档）+ 记录 + `out/draft-zh.md`（逐条修订建议） |
 | 「我从零写一份简历」 | 从零模式：建场、清单、逐段挖证据 | 记录，以及一份可继续的草稿 |
-| 「我想知道自己到底能证明什么」 | 图谱模式：能力 ↔ 证据二部图 | `out/map.mmd` |
+| 「我想知道自己到底能证明什么」 | 图谱模式：能力 ↔ 证据二部图 | 记录，加 `make graph` 生成的能力图谱 HTML |
 
 三种模式共用同一套提问协议，它放在 [`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)：一个 SKILL.md 加五份参考（问题库、追问阶梯、模式、受众翻译、规则卡）。支持 Agent Skills 的 agent 会自动加载它；不支持的，把 SKILL.md 粘进对话也能用 —— 协议是给模型读的文本，不是某个产品的插件。
 
@@ -149,6 +150,7 @@ name:
 | `make validate` | 校验 `examples/golden` 里的每一条记录 |
 | `make scan` | 对受版本控制的文件跑 PII 探针 |
 | `make rules` | 从校验器表格重新生成规则卡与 schema 的规则块 |
+| `make graph` | 把 profile 的能力 ↔ 证据渲染成 `dist/map.html` |
 | `make check` | 以上四项 —— 一次提交必须通过的就是它 |
 | `make hooks` | 让 git 指向 `.githooks`，每次提交前运行 `check` |
 
@@ -198,7 +200,7 @@ python3 tools/pii_scan.py --staged
 按依赖排序，而不是按热情排序。Schema v0 已完成；下面这些还没有。
 
 1. **提问协议** —— 已写好（[`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)）。还没做的是把它做成端到端可验证的东西：一条测试，证明"照着协议问完，产出能通过校验器"。
-2. **能力图谱** —— 协议已经产出一张 mermaid 源图，让人看清自己**能证明**什么、哪些还只是断言。缺的是导出：SVG 与 PNG，因为那才是会被分享的形式。
+2. **能力图谱** —— `make graph` 已能从记录生成一张自包含 HTML：能力 ↔ 证据，证据未确认画虚线，孤立的能力标成断言。缺的是分享格式（PNG/SVG），以及按目标把图缩到该读者要看的那几项。
 3. **导入助手** —— 把 `raw/` 里常见的导出文件变成草稿记录。产出的一切都从 `claimed` 开始；旧简历是主张的证据，不是事实。
 4. **渲染管线** —— 先 Markdown，再 PDF；输出确定，diff 才有意义。中文必须**正确**渲染，而不是碰巧能看：内嵌 CJK 字体、全角标点、行首不出现收尾标点（避头尾）、文本可提取、没有豆腐块。
 5. **主张审计** —— 抓简历的经典不诚实：无法验证的形容词、没有机制的「负责…」、把团队成果说成个人成果、职位或日期注水，以及 NDA / 竞业限制的泄露。

@@ -191,6 +191,7 @@ user/<profile>/
 │   ├── records.py       # frontmatter 解析器与 profile 加载器
 │   ├── validate.py      # 记录校验器
 │   ├── rules_card.py    # 从校验器表格生成规则卡与 schema 文档里的规则块
+│   ├── graph.py         # 从记录生成能力 ↔ 证据的自包含 HTML
 │   └── pii_scan.py      # 对受版本控制与已暂存文件的 PII 探针
 ├── tests/               # unittest 测试套件
 └── user/                # 仅本地，被 git 忽略 —— profile 数据
@@ -207,7 +208,7 @@ user/<profile>/
 
 对话类任务（改简历、写简历、能力图谱、跨行迁移的受众翻译）先读 `.agents/skills/resume-craft/SKILL.md` —— 不会自动加载技能的模型需要这一行才能找到它。
 
-状态：**schema v0、它的护栏，与提问协议。** 记录格式、校验器、PII 扫描、测试套件、从校验器生成的规则卡，以及 `.agents/skills/resume-craft/` 下的提问协议（12 问出第一版、六级追问阶梯、三种模式、跨行迁移的受众翻译）已经存在。还没有渲染器、没有导入助手、没有图谱的图形导出。全部代码只依赖 Python 3 标准库：没有第三方依赖，任何脚本都不联网（Article II.5）。
+状态：**schema v0、它的护栏，与提问协议。** 记录格式、校验器、PII 扫描、测试套件、从校验器生成的规则卡，`.agents/skills/resume-craft/` 下的提问协议（12 问出第一版、六级追问阶梯、三种模式、跨行迁移的受众翻译），以及从记录渲染能力图谱的 HTML 输出，已经存在。还没有渲染器、没有导入助手、没有图谱的图形导出。全部代码只依赖 Python 3 标准库：没有第三方依赖，任何脚本都不联网（Article II.5）。
 
 今天存在的命令 —— 不要虚构其他命令：
 
@@ -216,6 +217,7 @@ make test        # 单元测试
 make validate    # 校验 examples/golden
 make scan        # 对受版本控制的文件跑 PII 探针
 make rules       # 从校验器表格重新生成规则卡与 schema 的规则块
+make graph       # 渲染能力图谱到 dist/map.html（不在 make check 里）
 make check       # 以上四项，规则卡过期也算失败
 make hooks       # 安装 pre-commit 钩子
 ```
