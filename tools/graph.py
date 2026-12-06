@@ -15,16 +15,17 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import html
 import sys
+
+import draw
 from pathlib import Path
 
+from draw import CLAIM_COLOR, INK, MUTED, PAPER, RULE
+from draw import cells as _cells
+from draw import escape as _escape
+from draw import text_of as _text
+from draw import wrap as _wrap
 from records import load_profile
-
-FONT = (
-    '-apple-system, "PingFang SC", "Hiragino Sans GB", '
-    '"Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif'
-)
 
 # Canvas geometry, in SVG user units.
 MARGIN = 48
@@ -36,67 +37,7 @@ FOOTER = 76
 LABEL_SIZE = 15
 SMALL_SIZE = 12
 LINE_H = 21
-
 CONFIRMED = ("confirmed", "corrected")
-CLAIM_COLOR = "#b45309"
-INK = "#1f1d1a"
-MUTED = "#6f6a60"
-RULE = "#d9d3c4"
-PAPER = "#fbfaf7"
-
-
-# --------------------------------------------------------------------------- #
-# Text helpers
-# --------------------------------------------------------------------------- #
-
-
-def _escape(value) -> str:
-    return html.escape(str(value), quote=True)
-
-
-def _text(value) -> str:
-    """A field that may be a plain string or a {zh, en} pair, as one string."""
-    if isinstance(value, dict):
-        for key in ("zh", "en"):
-            if isinstance(value.get(key), str) and value[key].strip():
-                return value[key].strip()
-        return ""
-    if isinstance(value, str):
-        return value.strip()
-    return ""
-
-
-def _cells(char: str) -> float:
-    """Approximate width of one character in em units (CJK is full width)."""
-    code = ord(char)
-    if code < 128:
-        return 0.55
-    if 0x3000 <= code <= 0x303F or 0x4E00 <= code <= 0x9FFF:
-        return 1.0
-    if 0xFF00 <= code <= 0xFFEF:
-        return 1.0
-    return 0.9
-
-
-def _wrap(text: str, width: float) -> list[str]:
-    """Greedy wrap by rendered cells, so CJK labels wrap where they should."""
-    lines: list[str] = []
-    line = ""
-    used = 0.0
-    for char in text:
-        w = _cells(char)
-        if line and used + w > width:
-            lines.append(line)
-            line = ""
-            used = 0.0
-            if char == " ":
-                continue
-        line += char
-        used += w
-    if line:
-        lines.append(line)
-    return lines or [""]
-
 
 # --------------------------------------------------------------------------- #
 # The graph itself
@@ -312,38 +253,15 @@ def render_svg(capabilities, evidence, edges, target=None) -> str:
 
 
 def render_html(svg: str) -> str:
-    return f"""<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="generator" content="resume-builder tools/graph.py">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>能力图谱</title>
-<style>
-  :root {{ color-scheme: light; }}
-  html, body {{ margin: 0; padding: 0; background: #efece4; }}
-  body {{ font-family: {FONT}; color: {INK}; }}
-  .page {{ margin: 28px auto; width: max-content; max-width: 100%; background: {PAPER};
-          box-shadow: 0 12px 32px rgba(0,0,0,.10); border-radius: 14px; overflow: hidden; }}
-  svg {{ display: block; max-width: 100%; height: auto; }}
-  .hint {{ margin: 0 auto 40px; width: max-content; max-width: 92vw; color: {MUTED};
-          font-size: 13px; line-height: 1.7; }}
-  code {{ background: #e7e1d3; padding: 1px 5px; border-radius: 4px; }}
-  @media print {{
-    html, body {{ background: #fff; }}
-    .page {{ margin: 0; box-shadow: none; border-radius: 0; }}
-    .hint {{ display: none; }}
-    @page {{ size: A4 landscape; margin: 10mm; }}
-  }}
-</style>
-</head>
-<body>
-<div class="page">
-{svg}
-</div>
-<p class="hint">浏览器里 <code>⌘P</code> / <code>Ctrl+P</code> 可存为 PDF。虚线是断言：还没有证据，或证据尚未确认，它不该出现在投出去的简历里。</p>
-</body>
-</html>"""
+    return draw.page(
+        svg,
+        title="能力图谱",
+        generator="resume-builder tools/graph.py",
+        hint=(
+            "浏览器里 <code>⌘P</code> / <code>Ctrl+P</code> 可存为 PDF。"
+            "虚线是断言：还没有证据，或证据尚未确认，它不该出现在投出去的简历里。"
+        ),
+    )
 
 
 # --------------------------------------------------------------------------- #

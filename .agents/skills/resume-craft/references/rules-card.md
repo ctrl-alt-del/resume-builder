@@ -22,6 +22,7 @@
 | `education` | `education/<slug>.md` | `school`、`degree`、`field`、`start`、`end` | `school`、`degree`、`field` | `gpa`、`tier` |
 | `project` | `projects/<slug>.md` | `name`、`role`、`start`、`end` | `name`、`role` | `outcomes` |
 | `capability` | `capabilities/<slug>.md` | `name` | `name` | `audience_fit`、`evidence` |
+| `service` | `services/<slug>.md` | `name`、`audience`、`outcome`、`deliverables` | `name`、`outcome`、`timing`、`form` | `evidence` |
 | `target` | `targets/<slug>.md` | `name`、`axis`、`stage`、`language` | `name` | `sector` |
 
 所有记录都可以有 `kind`、`synthetic`、`status`、`note`、`source`。

@@ -13,7 +13,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-KINDS = ("person", "role", "education", "project", "capability", "target")
+KINDS = ("person", "role", "education", "project", "capability", "service", "target")
 STATUSES = ("claimed", "confirmed", "corrected", "dropped")
 EMPLOYMENTS = ("industry", "academia")
 
@@ -23,6 +23,7 @@ RECORD_DIRS = {
     "education": "education",
     "projects": "project",
     "capabilities": "capability",
+    "services": "service",
     "targets": "target",
 }
 

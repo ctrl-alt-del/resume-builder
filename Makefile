@@ -3,7 +3,7 @@ GOLDEN ?= examples/golden
 PROFILE ?= $(GOLDEN)
 DIST ?= dist
 
-.PHONY: test validate scan rules rules-check graph check hooks
+.PHONY: test validate scan rules rules-check graph services check hooks
 
 test: ## run the unit suite
 	$(PYTHON) -m unittest discover -s tests
@@ -22,6 +22,9 @@ rules-check: ## fail when either copy of the rules is stale
 
 graph: ## render the capability graph as self-contained HTML
 	$(PYTHON) tools/graph.py $(PROFILE) --out $(DIST)/map.html
+
+services: ## render the service menu as self-contained HTML
+	$(PYTHON) tools/service_map.py $(PROFILE) --out $(DIST)/services.html
 
 check: test validate scan rules-check ## everything a commit must pass
 

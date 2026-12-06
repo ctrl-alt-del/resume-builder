@@ -82,7 +82,7 @@ graph LR
 
 C 没有边：它是用户说的，不是证据说的。**这张图的价值就在于让这件事显形。**
 
-输出是 `out/map.html`：`tools/graph.py` 生成的自包含 HTML，浏览器打开即看，`⌘P` 可存为 PDF。没有文件工具时降级为对话里的 mermaid 源码。SVG/PNG 导出还没有实现 —— 不要声称已经生成图片。
+输出有两个：`out/services.html`（`tools/service_map.py`，或 `make services PROFILE=<profile>`）是按读者分组的服务菜单 —— 能力回答「我能证明什么」，服务回答「我为你做什么、交付什么、什么时候买」；`out/map.html`（`tools/graph.py`，或 `make graph PROFILE=<profile>`）是作为附录的能力 ↔ 证据图。两者都是自包含 HTML，浏览器打开即看，`⌘P` 可存为 PDF。没有文件工具时降级为对话里的 mermaid 源码。SVG/PNG 导出还没有实现 —— 不要声称已经生成图片。
 
 ### 两个常见错误
 

@@ -20,6 +20,7 @@
   education/   <slug>.md
   projects/    <slug>.md
   capabilities/<slug>.md
+  services/    <slug>.md
   targets/     <slug>.md
   out/                     # 被忽略
 ```
@@ -188,9 +189,35 @@ audience_fit: [fund:hard-tech, startup:seed-infra]
 status: confirmed
 ```
 
-必填：`name`。`evidence` 是 `<路径>#<id>` 引用的列表，相对 profile 根目录解析；`audience_fit` 是 `axis:value` 形式的列表，axis 为 `fund` 或 `startup`。`audience_fit` 目前没有消费方，写错只是警告 —— 不要为了它改内容。
+必填：`name`。`evidence` 是 `<路径>#<id>` 引用的列表，相对 profile 根目录解析；`audience_fit` 是 `axis:value` 形式的列表，axis 为 `fund` 或 `startup`。`audience_fit` 目前没有消费方，写错只是警告 —— 不要为了它改内容。（服务的 `audience` 不同：它是必填的，且决定卡片出现在哪一份菜单里。）
 
 没有证据的能力是一种关于自我的主张，能力图谱会把它画成主张。见下文"为什么图谱同时也是 lint"。
+
+### service —— `services/<slug>.md`
+
+一件这个人可以被委托去做的事。能力回答「我能证明什么」，服务回答「我为你做什么、交付什么、什么时候买」。渲染出来就是一张服务菜单：按读者分组，每个方框一件可被委托的事。
+
+```yaml
+kind: service
+name:
+  zh: 技术尽调预演
+  en: Technical diligence rehearsal
+audience: [fund]                     # fund | startup
+timing: 投前 4–6 周，Pre-B / B 轮，跨境或战略投资
+outcome:
+  zh: 把最后一刻才炸出来的技术事项，提前变成一张带优先级与估值影响的清单。
+deliverables:
+  - 风险清单：代码与 IP 归属、第三方依赖与许可证、架构扩展性
+  - 每项对交易节奏与估值的影响，以及是否值得写进 SPA
+form: 专题评估 + 问答陪跑
+evidence:
+  - roles/example-university-2017.md#a1
+status: claimed
+```
+
+必填：`name`、`audience`、`outcome`、`deliverables`。`audience` 是 `fund` / `startup` 的非空子集 —— 一张卡片只会出现在写给对应读者的菜单里，两个读者看到的不是同一份东西。`deliverables` 是读者真正拿到的东西，不是能力描述；如果写不出交付物，说明这还是一条能力，不是服务。`timing` 是"什么时候买"，`form` 是"怎么交付"。`evidence` 与 capability 同格式，渲染成卡片上的「凭据 N 条」—— 数字指向记录里的锚点，不是形容词。
+
+`status: claimed` 的服务照常渲染：菜单是邀请，不是对过去工作的断言；但它的凭据数会诚实地是 0，直到有记录被确认。渲染命令见 README 的 `make services`。
 
 ### target —— `targets/<slug>.md`
 
@@ -237,6 +264,7 @@ status: confirmed
 | `education` | `education/<slug>.md` | `school`、`degree`、`field`、`start`、`end` | `school`、`degree`、`field` | `gpa`、`tier` |
 | `project` | `projects/<slug>.md` | `name`、`role`、`start`、`end` | `name`、`role` | `outcomes` |
 | `capability` | `capabilities/<slug>.md` | `name` | `name` | `audience_fit`、`evidence` |
+| `service` | `services/<slug>.md` | `name`、`audience`、`outcome`、`deliverables` | `name`、`outcome`、`timing`、`form` | `evidence` |
 | `target` | `targets/<slug>.md` | `name`、`axis`、`stage`、`language` | `name` | `sector` |
 
 所有记录都可以有 `kind`、`synthetic`、`status`、`note`、`source`。

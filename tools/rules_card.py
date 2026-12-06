@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from records import EMPLOYMENTS, STATUSES  # noqa: E402
+from records import EMPLOYMENTS, KINDS, STATUSES  # noqa: E402
 from validate import (  # noqa: E402
     AXES,
     EXTRA_KEYS,
@@ -43,6 +43,7 @@ LOCATIONS = {
     "education": "`education/<slug>.md`",
     "project": "`projects/<slug>.md`",
     "capability": "`capabilities/<slug>.md`",
+    "service": "`services/<slug>.md`",
     "target": "`targets/<slug>.md`",
 }
 
@@ -67,7 +68,7 @@ def _enums():
 
 def _kinds():
     rows = []
-    for kind in ("person", "role", "education", "project", "capability", "target"):
+    for kind in KINDS:
         extra = sorted(set(EXTRA_KEYS[kind]) - set(TEXT[kind]) - set(REQUIRED[kind]))
         rows.append(
             (

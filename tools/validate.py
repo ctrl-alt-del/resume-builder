@@ -37,6 +37,7 @@ REQUIRED = {
     "education": ("school", "degree", "field", "start", "end"),
     "project": ("name", "role", "start", "end"),
     "capability": ("name",),
+    "service": ("name", "audience", "outcome", "deliverables"),
     "target": ("name", "axis", "stage", "language"),
 }
 
@@ -49,6 +50,7 @@ TEXT = {
     "education": ("school", "degree", "field"),
     "project": ("name", "role"),
     "capability": ("name",),
+    "service": ("name", "outcome", "timing", "form"),
     "target": ("name",),
 }
 
@@ -59,6 +61,7 @@ EXTRA_KEYS = {
     "education": {"tier", "start", "end", "gpa"},
     "project": {"start", "end", "outcomes"},
     "capability": {"evidence", "audience_fit"},
+    "service": {"audience", "deliverables", "timing", "form", "evidence"},
     "target": {"axis", "sector", "stage", "language"},
 }
 ITEM_KEYS = {"id", "zh", "en", "evidence", "metric", "status", "note"}
@@ -290,6 +293,30 @@ def _check_record(findings, profile, record):
                 axis, _, value = str(token).partition(":")
                 if axis not in AXES or not SLUG_RE.match(value or ""):
                     findings.warn(path, f"audience_fit '{token}': expected '<fund|startup>:<slug>' (recorded as written)")
+
+    if kind == "service":
+        audience = data.get("audience")
+        if not isinstance(audience, list) or not audience:
+            findings.error(path, "audience: expected a list such as [fund, startup]")
+        else:
+            for axis in audience:
+                if axis not in AXES:
+                    findings.error(path, f"audience '{axis}' must be one of {', '.join(AXES)}")
+            if len(set(audience)) != len(audience):
+                findings.error(path, "audience: duplicate entries")
+        deliverables = data.get("deliverables")
+        if not isinstance(deliverables, list) or not deliverables:
+            findings.error(path, "deliverables: expected a list of non-empty strings")
+        else:
+            for item in deliverables:
+                if not isinstance(item, str) or not item.strip():
+                    findings.error(path, "deliverables: every item must be a non-empty string")
+        evidence = data.get("evidence")
+        if evidence is not None and not isinstance(evidence, list):
+            findings.error(path, "evidence: expected a list of '<path>#<id>' references")
+            evidence = []
+        for reference in evidence or []:
+            _check_evidence(findings, profile, path, reference, allow_raw=False)
 
     if kind == "target":
         axis = data.get("axis")
