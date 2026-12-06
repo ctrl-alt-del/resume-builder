@@ -31,7 +31,7 @@
 | Frontmatter 解析器（[tools/records.py](tools/records.py)） | 可用，仅标准库 |
 | PII 探针（[tools/pii_scan.py](tools/pii_scan.py)）+ pre-commit 钩子 | 可用 |
 | 测试套件 | 覆盖解析器、校验器与扫描器 |
-| 提问协议（[`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)） | 已写好：40 个问题、六级追问阶梯、三种模式、跨行迁移的受众翻译 |
+| 提问协议（[`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)） | 已写好：12 问出第一版、六级追问阶梯、三种模式、跨行迁移的受众翻译 |
 | 规则卡（[references/rules-card.md](.agents/skills/resume-craft/references/rules-card.md)） | 由 `tools/validate.py` 的表格生成，`make check` 验证它没有过期 |
 | 导入助手（PDF / 导出文件 → 草稿记录） | 未开始 |
 | 能力图谱 | 协议已写好，产出 mermaid 源；图形导出未开始 |
