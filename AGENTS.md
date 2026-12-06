@@ -150,7 +150,7 @@ user/<profile>/
 - [ ] 附录 B 的扫描干净，并且逐行读过已暂存的 diff。
 - [ ] 文档在同一次改动中更新；没有过期声明。
 - [ ] 生成物由源数据重新生成，而不是手改。
-- [ ] `make check` 通过：单元测试、对 `examples/golden` 的记录校验、PII 扫描。检查失败是阻断项，不是备注。
+- [ ] `make check` 通过：单元测试、对 `examples/golden` 的记录校验、PII 扫描，以及规则卡与代码一致。检查失败是阻断项，不是备注。
 - [ ] 没有整体暂存，没有 `--no-verify`，没有跳过检查。
 - [ ] 提交信息说明**改了什么**与**为什么**，且不含任何 profile 数据。
 
@@ -176,13 +176,13 @@ user/<profile>/
 ├── AGENTS.md            # 本宪法
 ├── README.md            # 面向人的项目说明
 ├── LICENSE              # Apache-2.0
-├── Makefile             # test / validate / scan / check / hooks
+├── Makefile             # test / validate / scan / rules / check / hooks
 ├── .gitattributes       # 统一换行符，识别文本与二进制
 ├── .gitignore           # 覆盖 user/ 与本地垃圾文件
-├── .githooks/pre-commit # 提交前运行扫描 + 校验 + 测试
+├── .githooks/pre-commit # 提交前运行扫描 + 校验 + 规则卡 + 测试
 ├── .agents/             # 厂商中立的 agent 资源；技能以 <name>/SKILL.md 加入
 │   └── skills/
-│       └── resume-craft/  # 提问协议：SKILL.md + references/（问题库、追问阶梯、模式、受众翻译）
+│       └── resume-craft/  # 提问协议：SKILL.md + references/（问题库、追问阶梯、模式、受众翻译、规则卡）
 ├── docs/
 │   └── schema-v0.md     # 记录格式，逐字段说明
 ├── examples/
@@ -190,6 +190,7 @@ user/<profile>/
 ├── tools/
 │   ├── records.py       # frontmatter 解析器与 profile 加载器
 │   ├── validate.py      # 记录校验器
+│   ├── rules_card.py    # 从校验器表格生成规则卡与 schema 文档里的规则块
 │   └── pii_scan.py      # 对受版本控制与已暂存文件的 PII 探针
 ├── tests/               # unittest 测试套件
 └── user/                # 仅本地，被 git 忽略 —— profile 数据
@@ -206,7 +207,7 @@ user/<profile>/
 
 对话类任务（改简历、写简历、能力图谱、跨行迁移的受众翻译）先读 `.agents/skills/resume-craft/SKILL.md` —— 不会自动加载技能的模型需要这一行才能找到它。
 
-状态：**schema v0、它的护栏，与提问协议。** 记录格式、校验器、PII 扫描、测试套件，以及 `.agents/skills/resume-craft/` 下的提问协议（40 个问题、六级追问阶梯、三种模式、跨行迁移的受众翻译）已经存在。还没有渲染器、没有导入助手、没有图谱的图形导出。全部代码只依赖 Python 3 标准库：没有第三方依赖，任何脚本都不联网（Article II.5）。
+状态：**schema v0、它的护栏，与提问协议。** 记录格式、校验器、PII 扫描、测试套件、从校验器生成的规则卡，以及 `.agents/skills/resume-craft/` 下的提问协议（40 个问题、六级追问阶梯、三种模式、跨行迁移的受众翻译）已经存在。还没有渲染器、没有导入助手、没有图谱的图形导出。全部代码只依赖 Python 3 标准库：没有第三方依赖，任何脚本都不联网（Article II.5）。
 
 今天存在的命令 —— 不要虚构其他命令：
 
@@ -214,7 +215,8 @@ user/<profile>/
 make test        # 单元测试
 make validate    # 校验 examples/golden
 make scan        # 对受版本控制的文件跑 PII 探针
-make check       # 以上三项
+make rules       # 从校验器表格重新生成规则卡与 schema 的规则块
+make check       # 以上四项，规则卡过期也算失败
 make hooks       # 安装 pre-commit 钩子
 ```
 

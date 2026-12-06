@@ -32,6 +32,7 @@
 | PII 探针（[tools/pii_scan.py](tools/pii_scan.py)）+ pre-commit 钩子 | 可用 |
 | 测试套件 | 覆盖解析器、校验器与扫描器 |
 | 提问协议（[`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)） | 已写好：40 个问题、六级追问阶梯、三种模式、跨行迁移的受众翻译 |
+| 规则卡（[references/rules-card.md](.agents/skills/resume-craft/references/rules-card.md)） | 由 `tools/validate.py` 的表格生成，`make check` 验证它没有过期 |
 | 导入助手（PDF / 导出文件 → 草稿记录） | 未开始 |
 | 能力图谱 | 协议已写好，产出 mermaid 源；图形导出未开始 |
 | 目标画像（基金类型 × 阶段 × 赛道；创业公司阶段 × 职能） | 未开始 |
@@ -55,7 +56,7 @@
 ├── AGENTS.md                 # 宪法 —— 人与 AI agent 共同遵守的规则
 ├── README.md                 # 本文件
 ├── LICENSE                   # Apache-2.0
-├── Makefile                  # test / validate / scan / check / hooks
+├── Makefile                  # test / validate / scan / rules / check / hooks
 ├── .gitattributes            # 仓库内 LF，二进制文件不处理
 ├── .gitignore                # user/、产物、系统垃圾、密钥
 ├── .githooks/pre-commit      # 与 `make check` 相同的门禁
@@ -63,7 +64,7 @@
 │   └── skills/
 │       └── resume-craft/     # 提问协议：把对话变成记录
 │           ├── SKILL.md
-│           └── references/   # 问题库、追问阶梯、三种模式、受众翻译
+│           └── references/   # 问题库、追问阶梯、模式、受众翻译、规则卡
 ├── docs/
 │   └── schema-v0.md          # 记录格式，逐字段说明
 ├── examples/
@@ -72,6 +73,7 @@
 ├── tools/
 │   ├── records.py            # frontmatter 解析器与 profile 加载器
 │   ├── validate.py           # 记录校验器
+│   ├── rules_card.py         # 从校验器表格生成规则卡与 schema 的规则块
 │   └── pii_scan.py           # 对受版本控制与已暂存文件的 PII 探针
 ├── tests/                    # 仅标准库的 unittest 套件
 └── user/                     # 仅本地 —— 被 git 忽略，绝不提交
@@ -112,7 +114,7 @@ raw/  ──提取──▶  roles/ education/ projects/  ──证据──▶ 
 | 「我从零写一份简历」 | 从零模式：建场、清单、逐段挖证据 | 记录，以及一份可继续的草稿 |
 | 「我想知道自己到底能证明什么」 | 图谱模式：能力 ↔ 证据二部图 | `out/map.mmd` |
 
-三种模式共用同一套提问协议，它放在 [`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)：一个 SKILL.md 加四份参考（问题库、追问阶梯、模式、受众翻译）。支持 Agent Skills 的 agent 会自动加载它；不支持的，把 SKILL.md 粘进对话也能用 —— 协议是给模型读的文本，不是某个产品的插件。
+三种模式共用同一套提问协议，它放在 [`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)：一个 SKILL.md 加五份参考（问题库、追问阶梯、模式、受众翻译、规则卡）。支持 Agent Skills 的 agent 会自动加载它；不支持的，把 SKILL.md 粘进对话也能用 —— 协议是给模型读的文本，不是某个产品的插件。
 
 要换赛道时（工程师 → 基金技术岗、大厂 HR → 投后 people ops、基金 → 创业公司），协议会先做**受众翻译**：按目标读者的信号库重新挖证据，把"我做过"换成"我能判断"。翻译换的是框架，不是事实 —— 每个新词都要能指回一条已确认记录，指不回去的写成缺口报告，不写进简历。
 
@@ -122,7 +124,7 @@ raw/  ──提取──▶  roles/ education/ projects/  ──证据──▶ 
 
 每条记录都是一份带有 YAML front matter 的 Markdown 文件，只用 YAML 里刻意很小的一个子集：第 0 列的 `key: value`、用两空格缩进的映射与 `{zh, en}` 对、块状列表，以及行内的 `[a, b]` 列表。没有锚点、没有 tag、没有块标量 —— 解析器会直接点名拒绝，而不是去猜。理由很朴素但重要：不引入第三方依赖，记录保持可读，工具保持可复现。
 
-出现在简历上的文本都是双语的，成对存储：
+出现在简历上的文本可以只写中文，也可以写成 `{zh, en}` 对 —— 中文必填，英文在记录需要英文版本时才写：
 
 ```yaml
 name:
@@ -146,7 +148,8 @@ name:
 | `make test` | 运行单元测试 |
 | `make validate` | 校验 `examples/golden` 里的每一条记录 |
 | `make scan` | 对受版本控制的文件跑 PII 探针 |
-| `make check` | 以上三项 —— 一次提交必须通过的就是它 |
+| `make rules` | 从校验器表格重新生成规则卡与 schema 的规则块 |
+| `make check` | 以上四项 —— 一次提交必须通过的就是它 |
 | `make hooks` | 让 git 指向 `.githooks`，每次提交前运行 `check` |
 
 校验你自己的 profile，把目录传进去即可：

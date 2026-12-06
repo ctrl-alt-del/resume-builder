@@ -40,7 +40,10 @@ REQUIRED = {
     "target": ("name", "axis", "stage", "language"),
 }
 
-BILINGUAL = {
+# Fields that may be written as a plain string or as a {zh, en} pair. The
+# Chinese half is the record; the English half is optional until an English
+# target exists (see docs/schema-v0.md).
+TEXT = {
     "person": ("name", "headline"),
     "role": ("org", "title"),
     "education": ("school", "degree", "field"),
@@ -124,18 +127,24 @@ def _check_status(findings, path, data, where="record"):
     return status
 
 
-def _check_pair(findings, path, field_name, value):
+def _check_text(findings, path, field_name, value):
+    """A field that may be a plain string or a {zh, en} pair."""
+    if isinstance(value, str):
+        if not value.strip():
+            findings.error(path, f"{field_name}: must not be empty")
+        return
     if not isinstance(value, dict):
-        findings.error(path, f"{field_name}: expected a zh/en pair")
+        findings.error(path, f"{field_name}: expected text or a zh/en pair")
         return
     extra = set(value) - {"zh", "en"}
     if extra:
         findings.error(path, f"{field_name}: unexpected keys {', '.join(sorted(extra))}")
-    for language in ("zh", "en"):
-        if language not in value:
-            findings.error(path, f"{field_name}: missing '{language}'")
-        elif not _nonempty(value[language]):
-            findings.error(path, f"{field_name}.{language}: must not be empty")
+    if "zh" not in value:
+        findings.error(path, f"{field_name}: missing 'zh'")
+    elif not _nonempty(value["zh"]):
+        findings.error(path, f"{field_name}.zh: must not be empty")
+    if "en" in value and not _nonempty(value["en"]):
+        findings.error(path, f"{field_name}.en: must not be empty")
 
 
 def _check_evidence(findings, profile, path, reference, allow_raw):
@@ -189,9 +198,10 @@ def _check_items(findings, profile, path, key, items):
             findings.error(path, f"{where}: duplicate id '{item_id}'")
         else:
             seen.add(str(item_id))
-        for language in ("zh", "en"):
-            if not _nonempty(item.get(language)):
-                findings.error(path, f"{where}.{language}: must not be empty")
+        if not _nonempty(item.get("zh")):
+            findings.error(path, f"{where}.zh: must not be empty")
+        if "en" in item and not _nonempty(item.get("en")):
+            findings.error(path, f"{where}.en: must not be empty")
         status = _check_status(findings, path, item, where=where)
         if status in ("confirmed", "corrected"):
             for field_name in _todo_fields({k: v for k, v in item.items() if k not in ("evidence",)}):
@@ -213,7 +223,7 @@ def _check_synthetic(findings, profile, path, data):
 
 
 def _check_keys(findings, path, data, kind):
-    allowed = COMMON_KEYS | EXTRA_KEYS[kind] | set(REQUIRED[kind]) | set(BILINGUAL[kind])
+    allowed = COMMON_KEYS | EXTRA_KEYS[kind] | set(REQUIRED[kind]) | set(TEXT[kind])
     extra = set(data) - allowed
     if extra:
         findings.error(path, f"unexpected keys: {', '.join(sorted(extra))}")
@@ -229,9 +239,9 @@ def _check_record(findings, profile, record):
         if name not in data or data[name] in (None, "", [], {}):
             findings.error(path, f"missing required field '{name}'")
 
-    for name in BILINGUAL[kind]:
+    for name in TEXT[kind]:
         if name in data:
-            _check_pair(findings, path, name, data[name])
+            _check_text(findings, path, name, data[name])
 
     allow_present = kind in ("role", "project", "education")
     start = _check_date(findings, path, "start", data["start"], allow_present) if "start" in data else None
@@ -279,7 +289,7 @@ def _check_record(findings, profile, record):
             for token in fit:
                 axis, _, value = str(token).partition(":")
                 if axis not in AXES or not SLUG_RE.match(value or ""):
-                    findings.error(path, f"audience_fit '{token}': expected '<fund|startup>:<slug>'")
+                    findings.warn(path, f"audience_fit '{token}': expected '<fund|startup>:<slug>' (recorded as written)")
 
     if kind == "target":
         axis = data.get("axis")
@@ -305,7 +315,7 @@ def _check_record(findings, profile, record):
                 if extra:
                     findings.error(path, f"contact: unexpected keys {', '.join(sorted(extra))}")
                 if "city" in contact:
-                    _check_pair(findings, path, "contact.city", contact["city"])
+                    _check_text(findings, path, "contact.city", contact["city"])
                 for field_name in ("email", "phone"):
                     value = contact.get(field_name)
                     if value is not None and not _nonempty(value):
@@ -342,6 +352,19 @@ def _check_targets(findings, profile):
                 )
 
 
+def _check_tiers(findings, profile):
+    """A zh-language reader slots you by school first; say which tier."""
+    targets = [record for record in profile.records if record.kind == "target"]
+    if not any(target.get("language") == "zh" for target in targets):
+        return
+    missing = [record for record in profile.records if record.kind == "education" and not record.get("tier")]
+    if missing:
+        findings.warn(
+            "profile",
+            f"education tier is unset for {len(missing)} record(s) and a zh target is in play; Chinese readers screen on school first",
+        )
+
+
 def validate_profile(root):
     profile = load_profile(root)
     findings = Findings()
@@ -351,6 +374,7 @@ def validate_profile(root):
         _check_record(findings, profile, record)
     _check_filenames(findings, profile)
     _check_targets(findings, profile)
+    _check_tiers(findings, profile)
     return findings
 
 

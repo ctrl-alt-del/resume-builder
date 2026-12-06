@@ -46,8 +46,8 @@ class RequiredFieldTests(ValidatorCase):
     def test_missing_required_field(self):
         self.assertError(replace(VALID, "person.md", "headline:", "subhead:"), "missing required field 'headline'")
 
-    def test_missing_translation(self):
-        self.assertError(replace(VALID, "person.md", "  en: Zhang San\n", ""), "missing 'en'")
+    def test_missing_chinese_text(self):
+        self.assertError(replace(VALID, "person.md", "  zh: 张三\n", ""), "missing 'zh'")
 
     def test_empty_translation(self):
         self.assertError(replace(VALID, "person.md", "  zh: 张三", "  zh: ''"), "must not be empty")
@@ -56,10 +56,14 @@ class RequiredFieldTests(ValidatorCase):
         files = replace(VALID, "person.md", "  en: Zhang San", "  en: Zhang San\n  fr: Jean Trois")
         self.assertError(files, "unexpected keys fr")
 
-    def test_pair_with_too_few_languages(self):
+    def test_plain_string_needs_no_english(self):
         files = dict(VALID)
-        files["person.md"] = "---\nkind: person\nsynthetic: true\nname: 张三\nheadline: 工程师\n---\n"
-        self.assertError(files, "expected a zh/en pair")
+        files["person.md"] = "---\nkind: person\nsynthetic: true\nname: 张三\nheadline: 后端工程师\nstatus: confirmed\n---\n"
+        findings = self.findings(files)
+        self.assertTrue(findings.ok, findings.errors)
+
+    def test_pair_without_english_is_allowed(self):
+        self.assertEqual(self.findings(replace(VALID, "person.md", "  en: Zhang San\n", "")).errors, [])
 
 
 class FieldValueTests(ValidatorCase):
@@ -168,9 +172,20 @@ class EvidenceTests(ValidatorCase):
         files["roles/example-tech-2021.md"] = role
         self.assertError(files, "duplicate id 'a1'")
 
-    def test_audience_fit_syntax(self):
+    def test_audience_fit_syntax_only_warns(self):
         files = replace(VALID, "capabilities/high-concurrency.md", "[fund:hard-tech]", "[fund]")
-        self.assertError(files, "expected '<fund|startup>:<slug>'")
+        self.assertWarning(files, "expected '<fund|startup>:<slug>'")
+
+    def test_zh_target_without_tier_warns(self):
+        files = dict(VALID)
+        files["education/example-university-2014.md"] = (
+            "---\nkind: education\nsynthetic: true\n"
+            "school:\n  zh: 示例大学\n  en: Example University\n"
+            "degree:\n  zh: 硕士\n  en: Master\n"
+            "field:\n  zh: 计算机\n  en: Computer Science\n"
+            "start: 2014-09\nend: 2017-06\nstatus: confirmed\n---\n"
+        )
+        self.assertWarning(files, "education tier is unset")
 
 
 class SafetyNetTests(ValidatorCase):

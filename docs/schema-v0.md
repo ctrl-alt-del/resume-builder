@@ -42,7 +42,7 @@
 
 ## 双语字段
 
-会出现在简历上的文本都是 `{zh, en}` 对。两个键都必填，且都不能为空。
+会出现在简历上的文本可以只写一个中文字符串，也可以写成 `{zh, en}` 对。中文必填；英文只在记录需要一个英文版本时才写 —— 只有中文目标时，不要为了让字段"看起来完整"去编一句英文，那正好是这一条要防的编造。
 
 ```yaml
 title:
@@ -188,7 +188,7 @@ audience_fit: [fund:hard-tech, startup:seed-infra]
 status: confirmed
 ```
 
-必填：`name`。`evidence` 是 `<路径>#<id>` 引用的列表，相对 profile 根目录解析；`audience_fit` 是 `axis:value` 形式的列表，axis 为 `fund` 或 `startup`。
+必填：`name`。`evidence` 是 `<路径>#<id>` 引用的列表，相对 profile 根目录解析；`audience_fit` 是 `axis:value` 形式的列表，axis 为 `fund` 或 `startup`。`audience_fit` 目前没有消费方，写错只是警告 —— 不要为了它改内容。
 
 没有证据的能力是一种关于自我的主张，能力图谱会把它画成主张。见下文"为什么图谱同时也是 lint"。
 
@@ -212,22 +212,48 @@ status: confirmed
 
 ## 校验规则
 
-`tools/validate.py` 在以下情况失败：
+`tools/validate.py` 是规则的唯一来源。下面这段内容由它生成（`make rules`），`make check` 验证它没有过期 —— 文档、技能卡与代码不会再各说各话。
 
-1. profile 目录缺少 `person.md`。
-2. Frontmatter 超出支持的子集，或无法解析。
-3. `kind` 未知或缺失。
-4. 该 kind 缺少必填字段。
-5. 双语字段缺一半，或一半为空。
-6. 日期不是 `YYYY-MM`，或 `end` 早于 `start`。
-7. `status` 不在枚举内。
-8. 文件内成就/成果的 `id` 重复。
-9. `evidence` 引用无法解析到某个文件**且**该文件里的某个 id。
-10. `confirmed` 的 capability 没有证据。
-11. `confirmed` 的记录里含有 `TODO(profile):`。
-12. `examples/` 下缺少 `synthetic: true`，或在 `user/` 下出现了它。
+<!-- rules:begin -->
+本表由 `tools/validate.py` 生成，`make check` 验证它没有过期。规则的唯一来源是代码。
 
-以下情况只警告（退出码 0）：没有任何记录链接的孤儿文件、没有任何成就的 `claimed` 职位、`audience_fit` 匹配不到任何现有 target 的能力。
+### 允许的取值
+
+| 字段 | 允许的值 |
+| --- | --- |
+| status | `claimed` · `confirmed` · `corrected` · `dropped`（默认 `claimed`） |
+| employment | `industry` · `academia` |
+| axis | `fund` · `startup` |
+| stage | `angel` · `seed` · `pre-a` · `a` · `b` · `c` · `na` |
+| language | `zh` · `en` |
+| tier（可选） | `c9` · `985` · `211` · `double-first-class` · `overseas` · `other` |
+
+### 每种记录
+
+| kind | 位置 | 必填 | 文本，可只写中文或写成 `{zh, en}` 对 | 其他字段 |
+| --- | --- | --- | --- | --- |
+| `person` | `person.md` | `name`、`headline` | `name`、`headline` | `contact`、`locale` |
+| `role` | `roles/<slug>.md` | `org`、`title`、`start`、`end`、`employment` | `org`、`title` | `achievements` |
+| `education` | `education/<slug>.md` | `school`、`degree`、`field`、`start`、`end` | `school`、`degree`、`field` | `gpa`、`tier` |
+| `project` | `projects/<slug>.md` | `name`、`role`、`start`、`end` | `name`、`role` | `outcomes` |
+| `capability` | `capabilities/<slug>.md` | `name` | `name` | `audience_fit`、`evidence` |
+| `target` | `targets/<slug>.md` | `name`、`axis`、`stage`、`language` | `name` | `sector` |
+
+所有记录都可以有 `kind`、`synthetic`、`status`、`note`、`source`。
+
+### 两条硬规则
+
+1. **未确认的内容不会渲染。** `claimed` 是默认值；只有 `confirmed` 或 `corrected` 出现在简历上。
+2. **已确认的能力必须有 `evidence`。** 没有证据的能力只能是 `claimed`，图谱把它画成虚线。
+
+### 格式
+
+- 文件名是小写 ASCII kebab-case（`roles/example-tech-2021.md`）；中文内容写进记录内部。
+- `evidence` 形如 `<路径>#<id>`，路径相对 profile 根目录；`id` 是小写 slug，同一文件内唯一。
+- 日期是 `YYYY-MM`；`end: present` 只用于 role / project / education 的结束时间。
+- `examples/` 下每条记录必须 `synthetic: true`；`user/` 下禁止。
+- `audience_fit` 形如 `<fund|startup>:<slug>`；写错只是警告，不阻断。
+<!-- rules:end -->
 
 ## v0 刻意不做的部分
 

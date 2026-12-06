@@ -5,4 +5,5 @@ cd "$(git rev-parse --show-toplevel)"
 
 python3 tools/pii_scan.py --staged
 python3 tools/validate.py examples/golden
+python3 tools/rules_card.py --check
 python3 -m unittest discover -s tests
