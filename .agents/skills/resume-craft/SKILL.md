@@ -87,6 +87,7 @@ description: 用对话把职业经历变成可校验的记录、旧简历的修�
 - **没有渲染器。** 能产出的是记录、`out/` 下的草稿（修订建议、mermaid 图谱）。不要声称生成了最终简历。
 - 环境里有 `python3 tools/validate.py user/<profile>` 就跑；把报错原文贴给用户，逐条修。
 - 没有文件工具时：给一份可直接粘贴的 Markdown 记录块，并说明存到哪个路径。
+- 交稿前必须出追溯表（句子 → 依据 id）。填不出依据的句子不能进稿 —— 见 `references/translation.md`。
 
 ## 不要问
 
