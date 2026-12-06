@@ -23,7 +23,7 @@ from pathlib import Path
 import draw
 import raster
 from draw import INK, MUTED, PAPER, RULE, escape, text_of, wrap
-from records import load_profile
+from records import load_profile, rank_of
 
 AXES = ("fund", "startup")
 AXIS_LABEL = {"fund": "给基金", "startup": "给创始人"}
@@ -56,8 +56,12 @@ FOOTNOTE = "这些服务由简历推断，需要本人确认；记录未确认�
 # --------------------------------------------------------------------------- #
 
 
-def _card_text(service):
-    """The rows of a service card: (style, text) pairs."""
+def _card_text(service, brief=False):
+    """The rows of a service card: (style, text) pairs.
+
+    ``brief`` keeps only the name and the promise: the share image answers
+    "who is this and what do they do", not "what do I get in detail".
+    """
     rows = []
     title = text_of(service.get("name"))
     for line in wrap(title, (CARD_W - 2 * PAD) / TITLE_SIZE):
@@ -66,6 +70,8 @@ def _card_text(service):
     if outcome:
         for line in wrap(outcome, (CARD_W - 2 * PAD) / BODY_SIZE):
             rows.append(("outcome", line))
+    if brief:
+        return rows
     for item in service.get("deliverables") or []:
         wrapped = wrap("· " + str(item), (CARD_W - 2 * PAD) / BODY_SIZE - 2)
         for index, line in enumerate(wrapped):
@@ -95,6 +101,7 @@ def collect(profile, audience=None):
     """Group services by reader, and report evidence references that do not resolve."""
     groups = {}
     missing = []
+    order = {}
     for record in profile.records:
         if record.kind != "service":
             continue
@@ -102,11 +109,15 @@ def collect(profile, audience=None):
             if axis not in AXES or (audience and axis != audience):
                 continue
             groups.setdefault(axis, []).append(record)
+            rank = rank_of(record.data)
+            order[id(record)] = rank if rank is not None else 10 ** 6
         for reference in record.get("evidence") or []:
             path, _, anchor = str(reference).partition("#")
             target = profile.by_path(path)
             if target is None or anchor not in target.anchors():
                 missing.append(f"{record.path}: evidence '{reference}' does not resolve")
+    for records in groups.values():
+        records.sort(key=lambda record: order[id(record)])
     return groups, missing
 
 
@@ -137,8 +148,8 @@ def _elbow(x1, y1, x2, y2):
     )
 
 
-def _card(service, x, y):
-    rows = _card_text(service)
+def _card(service, x, y, brief=False):
+    rows = _card_text(service, brief)
     height = _card_height(rows)
     parts = [_box(x, y, CARD_W, height, CARD_FILL, CARD_STROKE)]
     cursor = y + PAD
@@ -152,7 +163,15 @@ def _card(service, x, y):
     return "\n".join(parts), height
 
 
-def render_svg(groups, audience=None):
+def _identity(profile):
+    """The name and headline that make a forwarded image make sense."""
+    person = profile.person
+    if person is None:
+        return "", ""
+    return text_of(person.get("name")), text_of(person.get("headline"))
+
+
+def render_svg(groups, audience=None, brief=False, identity=("", "")):
     if not groups:
         title = "服务菜单"
         return (
@@ -175,7 +194,7 @@ def render_svg(groups, audience=None):
         cards = []
         card_y = y
         for service in groups[axis]:
-            svg, height = _card(service, card_x, card_y)
+            svg, height = _card(service, card_x, card_y, brief)
             cards.append((svg, card_y, height))
             card_y += height + GAP_Y
         block_height = max(card_y - GAP_Y - y, CAT_H)
@@ -213,8 +232,17 @@ def render_svg(groups, audience=None):
             parts.append(svg)
             parts.append(_elbow(cat_x + CAT_W, cat_center, card_x, card_y + height / 2))
 
-    title = "服务菜单"
-    subtitle = "每一个方框都是一件可以被委托的事：交付什么、怎么交付、什么时候买。"
+    name, headline = identity
+    if brief and name:
+        title = name
+        subtitle = headline or "可承接的服务"
+    else:
+        title = "可承接的服务" if brief else "服务菜单"
+        subtitle = (
+            "每一个方框都是一件可以被委托的事。"
+            if brief
+            else "每一个方框都是一件可以被委托的事：交付什么、怎么交付、什么时候买。"
+        )
     if audience:
         subtitle += f" 只看 {AXIS_LABEL[audience]}。"
     parts.insert(0, _text(MARGIN, 64, title, size=26, weight="700"))
@@ -233,10 +261,10 @@ def render_svg(groups, audience=None):
     )
 
 
-def render_html(groups, audience=None):
+def render_html(groups, audience=None, brief=False, identity=("", "")):
     return draw.page(
-        render_svg(groups, audience),
-        title="服务菜单",
+        render_svg(groups, audience, brief, identity),
+        title=identity[0] if brief and identity[0] else ("可承接的服务" if brief else "服务菜单"),
         generator="resume-builder tools/service_map.py",
         hint=(
             "浏览器里 <code>⌘P</code> / <code>Ctrl+P</code> 可存为 PDF。"
@@ -245,9 +273,9 @@ def render_html(groups, audience=None):
     )
 
 
-def build(profile, audience=None):
+def build(profile, audience=None, brief=False):
     groups, missing = collect(profile, audience)
-    return render_html(groups, audience), groups, missing
+    return render_html(groups, audience, brief, _identity(profile)), groups, missing
 
 
 # --------------------------------------------------------------------------- #
@@ -261,6 +289,11 @@ def main(argv=None):
     parser.add_argument("--audience", choices=AXES, help="only services for this reader")
     parser.add_argument("--out", help="output path (default: <profile>/out/services.html)")
     parser.add_argument("--png", help="also write a PNG there (keeps a .svg beside it)")
+    parser.add_argument(
+        "--brief",
+        action="store_true",
+        help="keep only the name and the promise (the tree, as a share image)",
+    )
     args = parser.parse_args(argv)
 
     profile = load_profile(Path(args.profile))
@@ -270,7 +303,7 @@ def main(argv=None):
         return 1
 
     out = Path(args.out) if args.out else profile.root / "out" / "services.html"
-    page, groups, missing = build(profile, args.audience)
+    page, groups, missing = build(profile, args.audience, args.brief)
     for warning in missing:
         print(f"warning: {warning}", file=sys.stderr)
     if not groups:
@@ -286,7 +319,10 @@ def main(argv=None):
         png = Path(args.png)
         svg = png.with_suffix(".svg")
         svg.parent.mkdir(parents=True, exist_ok=True)
-        svg.write_text(render_svg(groups, args.audience), encoding="utf-8")
+        svg.write_text(
+            render_svg(groups, args.audience, args.brief, _identity(profile)),
+            encoding="utf-8",
+        )
         try:
             raster.convert(svg, png)
         except raster.RasterError as error:

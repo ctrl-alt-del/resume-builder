@@ -51,6 +51,8 @@ title:
   en: Senior Backend Engineer
 ```
 
+**不要写成内联映射**（`title: {zh: ..., en: ...}`）。这种写法会被解析成一个普通字符串，于是简历上真的出现 `{zh: ...}` 这几个字。校验器会把这种字符串当错误拦下来。
+
 `en` 的值在入库时起草一次，并在同一次对话中由所有者确认 —— 绝不在渲染时机器翻译。非散文类字段只保留单值：日期（`2021-03`）、法律主体形式的机构名、产品与技术名称、枚举值。
 
 ## 溯源
@@ -219,6 +221,10 @@ status: claimed
 
 `status: claimed` 的服务照常渲染：菜单是邀请，不是对过去工作的断言 —— 它由简历推断而来，需要本人确认，页面页脚也这么写。渲染命令见 README 的 `make services`（HTML + SVG + PNG）。
 
+可选的 `rank` 是 1–20 的整数，决定菜单与分享卡片里的先后顺序（1 最先）；没有 `rank` 的记录排在后面，彼此保持文件顺序。它只影响顺序，不影响事实。
+
+同一批记录还渲染一张**分享卡片**（`make card`，即 `service_map.py --brief`）：同一棵树，但每个方框只留名字与一句价值，不带 `deliverables`、`form`、`timing` —— 那是发图片用的；卡片上的字段少了，记录里的内容并没有少。
+
 ### target —— `targets/<slug>.md`
 
 一份简历所面向的读者。目标模式是默认路径；职位描述只是可选的外挂，不是必需品。
@@ -264,7 +270,7 @@ status: confirmed
 | `education` | `education/<slug>.md` | `school`、`degree`、`field`、`start`、`end` | `school`、`degree`、`field` | `gpa`、`tier` |
 | `project` | `projects/<slug>.md` | `name`、`role`、`start`、`end` | `name`、`role` | `outcomes` |
 | `capability` | `capabilities/<slug>.md` | `name` | `name` | `audience_fit`、`evidence` |
-| `service` | `services/<slug>.md` | `name`、`audience`、`outcome`、`deliverables` | `name`、`outcome`、`timing`、`form` | `evidence` |
+| `service` | `services/<slug>.md` | `name`、`audience`、`outcome`、`deliverables` | `name`、`outcome`、`timing`、`form` | `evidence`、`rank` |
 | `target` | `targets/<slug>.md` | `name`、`axis`、`stage`、`language` | `name` | `sector` |
 
 所有记录都可以有 `kind`、`synthetic`、`status`、`note`、`source`。

@@ -123,6 +123,62 @@ class EmptyProfile(unittest.TestCase):
                 self.assertEqual(service_map.main([str(root)]), 1)
 
 
+class BriefShareCard(unittest.TestCase):
+    def build_brief(self, files):
+        with profile_dir(files) as root:
+            profile = records.load_profile(root)
+            with contextlib.redirect_stderr(io.StringIO()):
+                return service_map.build(profile, brief=True)
+
+    def test_keeps_name_and_promise_only(self):
+        page, _, _ = self.build_brief(
+            {"person.md": PERSON, "roles/example-tech-2021.md": ROLE, "services/diligence.md": SERVICE}
+        )
+        self.assertIn("技术尽调预演", page)
+        self.assertIn("把最后一刻才炸出来的技术事项", page)
+        self.assertNotIn("风险清单", page)
+        self.assertNotIn("专题评估", page)
+        self.assertNotIn("投前 4–6 周", page)
+
+    def test_is_still_the_tree(self):
+        page, _, _ = self.build_brief(
+            {"person.md": PERSON, "roles/example-tech-2021.md": ROLE, "services/diligence.md": SERVICE}
+        )
+        self.assertIn("可承接的服务", page)
+        self.assertIn("给基金", page)
+        self.assertGreaterEqual(page.count("<path d=\"M "), 2)
+
+    def test_carries_the_person_so_a_forwarded_image_makes_sense(self):
+        page, _, _ = self.build_brief(
+            {"person.md": PERSON, "roles/example-tech-2021.md": ROLE, "services/diligence.md": SERVICE}
+        )
+        self.assertIn("张三", page)
+        self.assertIn("后端工程师，专注高并发交易系统", page)
+
+    def test_shows_every_service_not_just_three(self):
+        files = {"person.md": PERSON, "roles/example-tech-2021.md": ROLE}
+        for index in range(1, 5):
+            files[f"services/s{index}.md"] = SERVICE.replace("技术尽调预演", f"服务{index}")
+        page, groups, _ = self.build_brief(files)
+        self.assertEqual(len(groups["fund"]), 4)
+        for index in range(1, 5):
+            self.assertIn(f"服务{index}", page)
+
+    def test_rank_still_decides_the_order(self):
+        files = {
+            "person.md": PERSON,
+            "roles/example-tech-2021.md": ROLE,
+            "services/late.md": SERVICE.replace("技术尽调预演", "第二名").replace(
+                "status: claimed", "status: claimed\nrank: 2"
+            ),
+            "services/first.md": SERVICE.replace("技术尽调预演", "第一名").replace(
+                "status: claimed", "status: claimed\nrank: 1"
+            ),
+        }
+        page, _, _ = self.build_brief(files)
+        self.assertLess(page.index("第一名"), page.index("第二名"))
+
+
 if __name__ == "__main__":
     unittest.main()
 

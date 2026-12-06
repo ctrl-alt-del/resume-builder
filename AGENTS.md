@@ -177,7 +177,7 @@ user/<profile>/
 ├── AGENTS.md            # 本宪法
 ├── README.md            # 面向人的项目说明
 ├── LICENSE              # Apache-2.0
-├── Makefile             # test / validate / scan / rules / graph / services / check / hooks
+├── Makefile             # test / validate / scan / rules / graph / services / card / check / hooks
 ├── .gitattributes       # 统一换行符，识别文本与二进制
 ├── .gitignore           # 覆盖 user/ 与本地垃圾文件
 ├── .githooks/pre-commit # 提交前运行扫描 + 校验 + 规则卡 + 测试
@@ -213,7 +213,7 @@ user/<profile>/
 
 对话类任务（改简历、写简历、能力图谱、跨行迁移的受众翻译）先读 `.agents/skills/resume-craft/SKILL.md` —— 不会自动加载技能的模型需要这一行才能找到它。
 
-状态：**schema v0、它的护栏，与提问协议。** 记录格式、校验器、PII 扫描、测试套件、从校验器生成的规则卡，`.agents/skills/resume-craft/` 下的提问协议（12 问出第一版、六级追问阶梯、三种模式、跨行迁移的受众翻译），以及从记录渲染的能力图谱 HTML 与服务菜单（HTML / SVG / PNG），已经存在。还没有简历渲染器（Markdown / PDF）、没有导入助手、没有图谱的图形导出。全部代码只依赖 Python 3 标准库：没有第三方依赖，任何脚本都不联网（Article II.5）。
+状态：**schema v0、它的护栏，与提问协议。** 记录格式、校验器、PII 扫描、测试套件、从校验器生成的规则卡，`.agents/skills/resume-craft/` 下的提问协议（12 问出第一版、六级追问阶梯、三种模式、跨行迁移的受众翻译），以及从记录渲染的能力图谱 HTML、服务菜单与它的树状分享卡片（HTML / SVG / PNG），已经存在。还没有简历渲染器（Markdown / PDF）、没有导入助手、没有图谱的图形导出。全部代码只依赖 Python 3 标准库：没有第三方依赖，任何脚本都不联网（Article II.5）。
 
 今天存在的命令 —— 不要虚构其他命令：
 
@@ -224,6 +224,7 @@ make scan        # 对受版本控制的文件跑 PII 探针
 make rules       # 从校验器表格重新生成规则卡与 schema 的规则块
 make graph       # 渲染能力图谱到 dist/map.html（不在 make check 里）
 make services    # 渲染服务菜单到 dist/services.html（另出 .svg / .png）（不在 make check 里）
+make card        # 渲染树状分享卡片到 dist/service-card.html（另出 .svg / .png）（不在 make check 里）
 make check       # 以上四项，规则卡过期也算失败
 make hooks       # 安装 pre-commit 钩子
 ```

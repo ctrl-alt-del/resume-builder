@@ -33,6 +33,9 @@ DATE_RE = re.compile(r"^(\d{4})-(\d{2})$")
 
 TODO_MARKER = "TODO(profile)"
 
+RANK_MIN = 1
+RANK_MAX = 20
+
 
 class RecordError(Exception):
     """A record that cannot be read. Carries the file and line for reporting."""
@@ -323,6 +326,27 @@ def load_profile(root):
 
 def load_profiles(roots):
     return [load_profile(root) for root in roots]
+
+
+
+def rank_of(data):
+    """The editorial order of a record, or None.
+
+    The frontmatter subset keeps every scalar as text, so "3" and 3 are
+    both accepted; anything else (or a number outside the range) is None.
+    """
+    value = data.get("rank")
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        number = value
+    elif isinstance(value, str) and value.strip().isdigit():
+        number = int(value.strip())
+    else:
+        return None
+    if RANK_MIN <= number <= RANK_MAX:
+        return number
+    return None
 
 
 def main(argv=None):

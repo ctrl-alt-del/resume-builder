@@ -82,7 +82,7 @@ graph LR
 
 C 没有边：它是用户说的，不是证据说的。**这张图的价值就在于让这件事显形。**
 
-输出有两个：`out/services.html`（`tools/service_map.py`，或 `make services PROFILE=<profile>`）是按读者分组的服务菜单 —— 能力回答「我能证明什么」，服务回答「我为你做什么、交付什么、什么时候买」；`out/map.html`（`tools/graph.py`，或 `make graph PROFILE=<profile>`）是作为附录的能力 ↔ 证据图。两者都是自包含 HTML，浏览器打开即看，`⌘P` 可存为 PDF。服务菜单还能出 PNG（`python3 tools/service_map.py <profile> --png <out.png>`，或 `make services PROFILE=<profile>`）：它需要本机有 `sips`（macOS 自带）、`rsvg-convert` 或 `cairosvg`，缺了会明确报错，不要假装已经生成了图片。图谱的 PNG 还没有；没有文件工具时一律降级为对话里的 mermaid 源码。
+输出有两个：`out/services.html`（`tools/service_map.py`，或 `make services PROFILE=<profile>`）是按读者分组的服务菜单 —— 能力回答「我能证明什么」，服务回答「我为你做什么、交付什么、什么时候买」；`out/map.html`（`tools/graph.py`，或 `make graph PROFILE=<profile>`）是作为附录的能力 ↔ 证据图。两者都是自包含 HTML，浏览器打开即看，`⌘P` 可存为 PDF。服务菜单还能出 PNG（`python3 tools/service_map.py <profile> --png <out.png>`，或 `make services PROFILE=<profile>`）；要发的是一张图而不是一页链接时，用同一棵树的精简版 `python3 tools/service_map.py <profile> --brief --png <out.png>`（或 `make card PROFILE=<profile>`）：每个方框只留名字与一句价值：它需要本机有 `sips`（macOS 自带）、`rsvg-convert` 或 `cairosvg`，缺了会明确报错，不要假装已经生成了图片。图谱的 PNG 还没有；没有文件工具时一律降级为对话里的 mermaid 源码。
 
 ### 两个常见错误
 

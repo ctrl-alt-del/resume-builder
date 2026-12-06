@@ -19,11 +19,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from records import (  # noqa: E402
     DATE_RE,
     EMPLOYMENTS,
+    RANK_MAX,
+    RANK_MIN,
     SLUG_RE,
     STATUSES,
     TODO_MARKER,
     RecordError,
     load_profile,
+    rank_of,
 )
 
 AXES = ("fund", "startup")
@@ -61,7 +64,7 @@ EXTRA_KEYS = {
     "education": {"tier", "start", "end", "gpa"},
     "project": {"start", "end", "outcomes"},
     "capability": {"evidence", "audience_fit"},
-    "service": {"audience", "deliverables", "timing", "form", "evidence"},
+    "service": {"audience", "deliverables", "timing", "form", "evidence", "rank"},
     "target": {"axis", "sector", "stage", "language"},
 }
 ITEM_KEYS = {"id", "zh", "en", "evidence", "metric", "status", "note"}
@@ -135,6 +138,12 @@ def _check_text(findings, path, field_name, value):
     if isinstance(value, str):
         if not value.strip():
             findings.error(path, f"{field_name}: must not be empty")
+        elif "{zh:" in value or "{en:" in value:
+            findings.error(
+                path,
+                f"{field_name}: inline {{zh: ..., en: ...}} maps are not supported; "
+                "write a zh line and an en line under the key",
+            )
         return
     if not isinstance(value, dict):
         findings.error(path, f"{field_name}: expected text or a zh/en pair")
@@ -317,6 +326,11 @@ def _check_record(findings, profile, record):
             evidence = []
         for reference in evidence or []:
             _check_evidence(findings, profile, path, reference, allow_raw=False)
+        if data.get("rank") is not None and rank_of(data) is None:
+            findings.error(
+                path,
+                f"rank: expected a whole number from {RANK_MIN} to {RANK_MAX} (1 shows first)",
+            )
 
     if kind == "target":
         axis = data.get("axis")

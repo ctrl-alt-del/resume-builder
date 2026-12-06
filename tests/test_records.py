@@ -111,5 +111,15 @@ class ProfileTests(unittest.TestCase):
         self.assertFalse(profile.synthetic)
 
 
+class RankTests(unittest.TestCase):
+    def test_text_and_numbers_both_work(self):
+        self.assertEqual(records.rank_of({"rank": 3}), 3)
+        self.assertEqual(records.rank_of({"rank": "3"}), 3)
+
+    def test_out_of_range_or_noise_is_none(self):
+        for value in (0, 21, "high", True, None, "3.5"):
+            self.assertIsNone(records.rank_of({"rank": value}), value)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -176,6 +176,26 @@ class EvidenceTests(ValidatorCase):
         files = replace(VALID, "capabilities/high-concurrency.md", "[fund:hard-tech]", "[fund]")
         self.assertWarning(files, "expected '<fund|startup>:<slug>'")
 
+    def test_service_rank_must_be_a_whole_number(self):
+        files = dict(VALID)
+        files["services/one.md"] = (
+            "---\nkind: service\nsynthetic: true\nstatus: claimed\nrank: high\n"
+            "name: 技术尽调预演\naudience: [fund]\n"
+            "outcome: 把最后一刻才炸出来的技术事项提前摊开。\n"
+            "deliverables:\n  - 风险清单\n---\n"
+        )
+        self.assertError(files, "rank: expected a whole number")
+
+    def test_inline_mapping_is_not_silently_text(self):
+        files = dict(VALID)
+        files["person.md"] = (
+            "---\nkind: person\nsynthetic: true\n"
+            "name:\n  zh: 张三\n  en: Zhang San\n"
+            "headline: {zh: 后端工程师, en: Backend engineer}\n"
+            "status: confirmed\n---\n"
+        )
+        self.assertError(files, "inline {zh:")
+
     def test_zh_target_without_tier_warns(self):
         files = dict(VALID)
         files["education/example-university-2014.md"] = (
