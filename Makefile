@@ -23,8 +23,8 @@ rules-check: ## fail when either copy of the rules is stale
 graph: ## render the capability graph as self-contained HTML
 	$(PYTHON) tools/graph.py $(PROFILE) --out $(DIST)/map.html
 
-services: ## render the service menu as self-contained HTML
-	$(PYTHON) tools/service_map.py $(PROFILE) --out $(DIST)/services.html
+services: ## render the service menu as self-contained HTML and PNG
+	$(PYTHON) tools/service_map.py $(PROFILE) --out $(DIST)/services.html --png $(DIST)/services.png
 
 check: test validate scan rules-check ## everything a commit must pass
 

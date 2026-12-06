@@ -105,7 +105,7 @@ user/<profile>/
   education/           # 每个学位一条记录
   projects/            # 每个项目、投资案例或其他工作成果一条记录
   capabilities/        # 每项能力一条记录，链接到证明它的证据
-  services/            # 每件可被委托的服务一条记录：交付物、形式、时机、凭据
+  services/            # 每件可被委托的服务一条记录：交付物、形式、时机
   targets/             # 每份简历所面向的读者一条记录
   out/                 # 生成的简历与导出文件（被忽略）
 ```
@@ -194,7 +194,8 @@ user/<profile>/
 │   ├── rules_card.py    # 从校验器表格生成规则卡与 schema 文档里的规则块
 │   ├── draw.py          # 渲染器共用的排版原语与 HTML 外壳
 │   ├── graph.py         # 从记录生成能力 ↔ 证据的自包含 HTML
-│   ├── service_map.py   # 按读者分组生成服务菜单 HTML
+│   ├── service_map.py   # 按读者分组生成服务菜单（HTML / SVG / PNG）
+│   ├── raster.py        # 用本机的 sips / rsvg-convert / cairosvg 把 SVG 转成 PNG
 │   └── pii_scan.py      # 对受版本控制与已暂存文件的 PII 探针
 ├── tests/               # unittest 测试套件
 └── user/                # 仅本地，被 git 忽略 —— profile 数据
@@ -212,7 +213,7 @@ user/<profile>/
 
 对话类任务（改简历、写简历、能力图谱、跨行迁移的受众翻译）先读 `.agents/skills/resume-craft/SKILL.md` —— 不会自动加载技能的模型需要这一行才能找到它。
 
-状态：**schema v0、它的护栏，与提问协议。** 记录格式、校验器、PII 扫描、测试套件、从校验器生成的规则卡，`.agents/skills/resume-craft/` 下的提问协议（12 问出第一版、六级追问阶梯、三种模式、跨行迁移的受众翻译），以及从记录渲染的能力图谱与服务菜单 HTML，已经存在。还没有简历渲染器（Markdown / PDF）、没有导入助手、没有图谱的图形导出。全部代码只依赖 Python 3 标准库：没有第三方依赖，任何脚本都不联网（Article II.5）。
+状态：**schema v0、它的护栏，与提问协议。** 记录格式、校验器、PII 扫描、测试套件、从校验器生成的规则卡，`.agents/skills/resume-craft/` 下的提问协议（12 问出第一版、六级追问阶梯、三种模式、跨行迁移的受众翻译），以及从记录渲染的能力图谱 HTML 与服务菜单（HTML / SVG / PNG），已经存在。还没有简历渲染器（Markdown / PDF）、没有导入助手、没有图谱的图形导出。全部代码只依赖 Python 3 标准库：没有第三方依赖，任何脚本都不联网（Article II.5）。
 
 今天存在的命令 —— 不要虚构其他命令：
 
@@ -222,7 +223,7 @@ make validate    # 校验 examples/golden
 make scan        # 对受版本控制的文件跑 PII 探针
 make rules       # 从校验器表格重新生成规则卡与 schema 的规则块
 make graph       # 渲染能力图谱到 dist/map.html（不在 make check 里）
-make services    # 渲染服务菜单到 dist/services.html（不在 make check 里）
+make services    # 渲染服务菜单到 dist/services.html（另出 .svg / .png）（不在 make check 里）
 make check       # 以上四项，规则卡过期也算失败
 make hooks       # 安装 pre-commit 钩子
 ```

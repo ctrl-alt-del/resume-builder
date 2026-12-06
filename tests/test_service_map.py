@@ -8,6 +8,7 @@ from pathlib import Path
 
 from support import PERSON, ROLE, profile_dir
 
+import raster
 import records
 import service_map
 
@@ -54,12 +55,15 @@ class GoldenServiceMenu(unittest.TestCase):
         self.assertIn("风险清单", self.page)
         self.assertIn("专题评估", self.page)
 
+    def test_never_shows_an_evidence_count(self):
+        self.assertNotIn("凭据", self.page)
+
+    def test_carries_the_inference_disclaimer(self):
+        self.assertIn("需要本人确认", self.page)
+
     def test_groups_by_reader_and_labels_it(self):
         self.assertEqual(list(self.groups), ["fund"])
         self.assertIn("给基金", self.page)
-
-    def test_evidence_count_is_shown(self):
-        self.assertIn("凭据 1 条", self.page)
 
     def test_person_name_never_rendered(self):
         self.assertNotIn("张三", self.page)
@@ -121,3 +125,25 @@ class EmptyProfile(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PngOutput(unittest.TestCase):
+    def setUp(self):
+        if not raster.available():
+            self.skipTest("no SVG rasteriser on this machine")
+
+    def test_png_and_svg_are_written(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "out" / "services.png"
+            with profile_dir(
+                {"person.md": PERSON, "roles/example-tech-2021.md": ROLE,
+                 "services/diligence.md": SERVICE}
+            ) as root:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = service_map.main([str(root), "--png", str(target)])
+            self.assertEqual(code, 0)
+            self.assertEqual(target.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertTrue(target.with_suffix(".svg").exists())

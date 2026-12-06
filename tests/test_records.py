@@ -84,7 +84,7 @@ class ProfileTests(unittest.TestCase):
     def test_golden_profile_loads_without_errors(self):
         profile = records.load_profile(GOLDEN)
         self.assertEqual(profile.errors, [])
-        self.assertEqual(len(profile.records), 11)
+        self.assertEqual(len(profile.records), 12)
         self.assertTrue(profile.synthetic)
 
     def test_anchors_come_from_items(self):

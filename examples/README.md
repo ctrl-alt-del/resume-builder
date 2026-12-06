@@ -6,4 +6,6 @@
 
 它覆盖两条路径，因为用户的起点长得很不一样：一条是工程师的产业界经历（`roles/example-tech-2021.md`），另一条是基金侧的投资案例（`projects/photonic-chip-diligence.md`，以及指向它的 `capabilities/technical-diligence.md`）。模型照着抄的时候，别只抄第一条。
 
+还包含一条服务记录（`services/diligence-rehearsal.md`）：服务菜单的卡片长什么样，看它最省事。
+
 不要把本目录拷进 `user/` 再改着用：它是 fixture，这里出错应该让测试套件挂掉，而不是在若干天后吓你一跳。

@@ -35,7 +35,7 @@
 | 规则卡（[references/rules-card.md](.agents/skills/resume-craft/references/rules-card.md)） | 由 `tools/validate.py` 的表格生成，`make check` 验证它没有过期 |
 | 导入助手（PDF / 导出文件 → 草稿记录） | 未开始 |
 | 能力图谱（附录） | `make graph` 从记录生成自包含 HTML（能力 ↔ 证据，断言画虚线）；PNG/SVG 导出未开始 |
-| 服务菜单 | `make services` 按读者分组渲染「我能为你做什么」：交付物、形式与时机、凭据数 |
+| 服务菜单 | `make services` 按读者分组渲染「我能为你做什么」：交付物、形式与时机；同时输出 HTML、SVG 与 PNG |
 | 目标画像（基金类型 × 阶段 × 赛道；创业公司阶段 × 职能） | 未开始 |
 | 中文渲染（CJK 字体、标点、断行） | 未开始 |
 | 渲染为 Markdown / PDF | 未开始 |
@@ -78,6 +78,7 @@
 │   ├── draw.py               # 渲染器共用的排版原语与 HTML 外壳
 │   ├── graph.py              # 把能力 ↔ 证据画成自包含 HTML
 │   ├── service_map.py        # 按读者分组画出可被委托的服务菜单
+│   ├── raster.py             # 用本机转换器把 SVG 转成 PNG
 │   └── pii_scan.py           # 对受版本控制与已暂存文件的 PII 探针
 ├── tests/                    # 仅标准库的 unittest 套件
 └── user/                     # 仅本地 —— 被 git 忽略，绝不提交
@@ -109,7 +110,7 @@ raw/  ──提取──▶  roles/ education/ projects/  ──证据──▶ 
 
 项目是一等公民，因为中文简历把「项目经历」与「工作经历」并列，也因为一项能力往往只有在某个项目里才真正有证据。
 
-能力图谱之外还有一条出口：**服务菜单**（`services/`）。能力回答「我能证明什么」，服务回答「我为你做什么」—— 名字、价值一句话、交付清单、形式与时机、凭据数。它按读者分组（给基金 / 给创始人），每个方框都是一件可以被委托的事。
+能力图谱之外还有一条出口：**服务菜单**（`services/`）。能力回答「我能证明什么」，服务回答「我为你做什么」—— 名字、价值一句话、交付清单、形式与时机。它按读者分组（给基金 / 给创始人），每个方框都是一件可以被委托的事。每条服务的 `evidence` 只用于追溯，不上页面：读者买的是交付物，不是审计报告。
 
 ## 怎么用
 
@@ -120,7 +121,7 @@ raw/  ──提取──▶  roles/ education/ projects/  ──证据──▶ 
 | 「这份简历我想改一版」 | 改进模式：旧简历是主张集，逐条判断哪句站不住，再补证据 | `raw/pasted-<日期>.md`（原文存档）+ 记录 + `out/draft-zh.md`（逐条修订建议） |
 | 「我从零写一份简历」 | 从零模式：建场、清单、逐段挖证据 | 记录，以及一份可继续的草稿 |
 | 「我想知道自己到底能证明什么」 | 图谱模式：能力 ↔ 证据二部图 | 记录，加 `make graph` 生成的能力图谱 HTML |
-| 「我能为你做什么、怎么合作」 | 把能力写成可被委托的服务 | `services/` 记录 + `make services` 生成的服务菜单 HTML |
+| 「我能为你做什么、怎么合作」 | 把能力写成可被委托的服务 | `services/` 记录 + `make services` 生成的服务菜单（HTML + PNG） |
 
 三种模式共用同一套提问协议，它放在 [`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)：一个 SKILL.md 加五份参考（问题库、追问阶梯、模式、受众翻译、规则卡）。支持 Agent Skills 的 agent 会自动加载它；不支持的，把 SKILL.md 粘进对话也能用 —— 协议是给模型读的文本，不是某个产品的插件。
 
@@ -158,7 +159,7 @@ name:
 | `make scan` | 对受版本控制的文件跑 PII 探针 |
 | `make rules` | 从校验器表格重新生成规则卡与 schema 的规则块 |
 | `make graph` | 把 profile 的能力 ↔ 证据渲染成 `dist/map.html` |
-| `make services` | 把 profile 的服务渲染成 `dist/services.html` |
+| `make services` | 把 profile 的服务渲染成 `dist/services.html`，并出 `services.svg` / `services.png` |
 | `make check` | 以上四项 —— 一次提交必须通过的就是它 |
 | `make hooks` | 让 git 指向 `.githooks`，每次提交前运行 `check` |
 
@@ -208,7 +209,7 @@ python3 tools/pii_scan.py --staged
 按依赖排序，而不是按热情排序。Schema v0 已完成；下面这些还没有。
 
 1. **提问协议** —— 已写好（[`.agents/skills/resume-craft/`](.agents/skills/resume-craft/SKILL.md)）。还没做的是把它做成端到端可验证的东西：一条测试，证明"照着协议问完，产出能通过校验器"。
-2. **服务菜单与能力图谱** —— `make services` 生成「我能为你做什么」的分组卡片，`make graph` 生成作为附录的能力 ↔ 证据图（证据未确认画虚线）。缺的是分享格式（PNG/SVG）、按目标裁剪菜单，以及让服务卡片的凭据数直接可点。
+2. **服务菜单与能力图谱** —— `make services` 生成「我能为你做什么」的分组卡片并同时出 PNG（`sips` / `rsvg-convert` / `cairosvg` 任一即可，缺了会明确报错）；`make graph` 生成作为附录的能力 ↔ 证据图（证据未确认画虚线，仍只有 HTML）。缺的是按目标裁剪菜单，以及图谱的图形导出。
 3. **导入助手** —— 把 `raw/` 里常见的导出文件变成草稿记录。产出的一切都从 `claimed` 开始；旧简历是主张的证据，不是事实。
 4. **渲染管线** —— 先 Markdown，再 PDF；输出确定，diff 才有意义。中文必须**正确**渲染，而不是碰巧能看：内嵌 CJK 字体、全角标点、行首不出现收尾标点（避头尾）、文本可提取、没有豆腐块。
 5. **主张审计** —— 抓简历的经典不诚实：无法验证的形容词、没有机制的「负责…」、把团队成果说成个人成果、职位或日期注水，以及 NDA / 竞业限制的泄露。

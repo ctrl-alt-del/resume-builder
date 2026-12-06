@@ -215,9 +215,9 @@ evidence:
 status: claimed
 ```
 
-必填：`name`、`audience`、`outcome`、`deliverables`。`audience` 是 `fund` / `startup` 的非空子集 —— 一张卡片只会出现在写给对应读者的菜单里，两个读者看到的不是同一份东西。`deliverables` 是读者真正拿到的东西，不是能力描述；如果写不出交付物，说明这还是一条能力，不是服务。`timing` 是"什么时候买"，`form` 是"怎么交付"。`evidence` 与 capability 同格式，渲染成卡片上的「凭据 N 条」—— 数字指向记录里的锚点，不是形容词。
+必填：`name`、`audience`、`outcome`、`deliverables`。`audience` 是 `fund` / `startup` 的非空子集 —— 一张卡片只会出现在写给对应读者的菜单里，两个读者看到的不是同一份东西。`deliverables` 是读者真正拿到的东西，不是能力描述；如果写不出交付物，说明这还是一条能力，不是服务。`timing` 是"什么时候买"，`form` 是"怎么交付"。`evidence` 与 capability 同格式，只用于追溯与校验：卡片上**不显示**它属于哪条记录、也不显示凭据条数 —— 读者买的是交付物，不是审计报告。查证时回到记录里看锚点。
 
-`status: claimed` 的服务照常渲染：菜单是邀请，不是对过去工作的断言；但它的凭据数会诚实地是 0，直到有记录被确认。渲染命令见 README 的 `make services`。
+`status: claimed` 的服务照常渲染：菜单是邀请，不是对过去工作的断言 —— 它由简历推断而来，需要本人确认，页面页脚也这么写。渲染命令见 README 的 `make services`（HTML + SVG + PNG）。
 
 ### target —— `targets/<slug>.md`
 

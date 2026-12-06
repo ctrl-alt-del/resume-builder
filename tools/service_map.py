@@ -11,6 +11,7 @@ output goes to an ignored path; it is a derived artifact, not a source.
 Usage:
     python3 tools/service_map.py user/<profile>
     python3 tools/service_map.py user/<profile> --audience fund
+    python3 tools/service_map.py user/<profile> --png user/<profile>/out/services.png
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ import sys
 from pathlib import Path
 
 import draw
+import raster
 from draw import INK, MUTED, PAPER, RULE, escape, text_of, wrap
 from records import load_profile
 
@@ -46,6 +48,7 @@ PAD = 18
 TITLE_SIZE = 16
 BODY_SIZE = 13
 META_SIZE = 12
+FOOTNOTE = "这些服务由简历推断，需要本人确认；记录未确认时，它是主张，不是对过去工作的断言。"
 
 
 # --------------------------------------------------------------------------- #
@@ -74,9 +77,6 @@ def _card_text(service):
         meta.append(f"形式：{form}")
     if timing:
         meta.append(f"时机：{timing}")
-    proof = service.get("evidence") or []
-    if proof:
-        meta.append(f"凭据 {len(proof)} 条")
     if meta:
         for line in wrap(" ｜ ".join(meta), (CARD_W - 2 * PAD) / META_SIZE):
             rows.append(("meta", line))
@@ -219,6 +219,10 @@ def render_svg(groups, audience=None):
         subtitle += f" 只看 {AXIS_LABEL[audience]}。"
     parts.insert(0, _text(MARGIN, 64, title, size=26, weight="700"))
     parts.insert(1, _text(MARGIN, 92, subtitle, size=13, fill=MUTED))
+    parts.insert(
+        2,
+        _text(MARGIN, total + 34, FOOTNOTE, size=12, fill=MUTED),
+    )
 
     height = total + FOOTER
     return (
@@ -236,7 +240,7 @@ def render_html(groups, audience=None):
         generator="resume-builder tools/service_map.py",
         hint=(
             "浏览器里 <code>⌘P</code> / <code>Ctrl+P</code> 可存为 PDF。"
-            "凭据数字指向记录里的 <code>roles/*.md#aN</code>；记录未确认时，这份菜单仍是主张。"
+            "记录未确认时，这份菜单仍是主张 —— 服务是从简历推断的，要本人确认。"
         ),
     )
 
@@ -256,6 +260,7 @@ def main(argv=None):
     parser.add_argument("profile", help="profile directory, e.g. user/<profile>")
     parser.add_argument("--audience", choices=AXES, help="only services for this reader")
     parser.add_argument("--out", help="output path (default: <profile>/out/services.html)")
+    parser.add_argument("--png", help="also write a PNG there (keeps a .svg beside it)")
     args = parser.parse_args(argv)
 
     profile = load_profile(Path(args.profile))
@@ -276,6 +281,18 @@ def main(argv=None):
     out.write_text(page, encoding="utf-8")
     total = sum(len(records) for records in groups.values())
     print(f"wrote {out}: {total} services, {len(groups)} reader group(s)")
+
+    if args.png:
+        png = Path(args.png)
+        svg = png.with_suffix(".svg")
+        svg.parent.mkdir(parents=True, exist_ok=True)
+        svg.write_text(render_svg(groups, args.audience), encoding="utf-8")
+        try:
+            raster.convert(svg, png)
+        except raster.RasterError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 1
+        print(f"wrote {png} and {svg.name}")
     return 0
 
 
